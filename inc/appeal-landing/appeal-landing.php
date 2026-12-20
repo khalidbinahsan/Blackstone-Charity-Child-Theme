@@ -28,6 +28,7 @@ define( 'BSA_DIR', __DIR__ );
 define( 'BSA_URL', get_stylesheet_directory_uri() . '/inc/appeal-landing' );
 
 require_once BSA_DIR . '/fields.php';
+require_once BSA_DIR . '/marathon-page.php'; // London Marathon 2027 page: editable content box.
 
 /* ---------------------------------------------------------------------------
  * Data helpers
@@ -231,9 +232,26 @@ function bsa_icon( $name ) {
 		'chat'    => '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/>',
 		'sparkle' => '<path d="M10 3l1.8 5.2L17 10l-5.2 1.8L10 17l-1.8-5.2L3 10l5.2-1.8Z"/><path d="M18 14l.9 2.1L21 17l-2.1.9L18 20l-.9-2.1L15 17l2.1-.9Z"/>',
 		'report'  => '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 17v-3M12 17v-5M15 17v-2"/>',
+		'flag'    => '<path d="M5 21V4"/><path d="M5 4h12l-2.5 4.5L17 13H5"/>',
+		'target'  => '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+		'route'   => '<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H17a3.5 3.5 0 0 0 0-7H7a3.5 3.5 0 0 1 0-7h8.5"/>',
+		'medal'   => '<circle cx="12" cy="15" r="6"/><path d="M8.5 10.2 6 3h4l2 4.5L14 3h4l-2.5 7.2"/>',
+		'bowl'    => '<path d="M3 12h18a9 9 0 0 1-18 0Z"/><path d="M8 8c0-1.2 1-1.6 1-2.8M12 8c0-1.2 1-1.6 1-2.8M16 8c0-1.2 1-1.6 1-2.8"/>',
 	);
 	$name = isset( $p[ $name ] ) ? $name : 'check';
 	return '<svg class="bsa-ico" viewBox="0 0 24 24" aria-hidden="true">' . $p[ $name ] . '</svg>';
+}
+
+/**
+ * True on an appeal using the Appeal Landing template, and on a regular page
+ * using one of the landing-style page templates in page-templates/
+ * (e.g. the London Marathon 2027 page), so both get the same CSS/JS.
+ */
+function bsa_is_landing_view() {
+	if ( is_singular( BSA_POST_TYPE ) && bsa_is_enabled( get_queried_object_id() ) ) {
+		return true;
+	}
+	return is_page() && 0 === strpos( (string) get_page_template_slug( get_queried_object_id() ), 'page-templates/landing-' );
 }
 
 /* ---------------------------------------------------------------------------
@@ -255,7 +273,7 @@ add_filter(
 add_filter(
 	'body_class',
 	function ( $classes ) {
-		if ( is_singular( BSA_POST_TYPE ) && bsa_is_enabled( get_queried_object_id() ) ) {
+		if ( bsa_is_landing_view() ) {
 			$classes[] = 'bsa-landing';
 		}
 		return $classes;
@@ -268,7 +286,7 @@ add_filter(
 add_action(
 	'wp_enqueue_scripts',
 	function () {
-		if ( ! is_singular( BSA_POST_TYPE ) || ! bsa_is_enabled( get_queried_object_id() ) ) {
+		if ( ! bsa_is_landing_view() ) {
 			return;
 		}
 		$css = BSA_DIR . '/assets/appeal.css';

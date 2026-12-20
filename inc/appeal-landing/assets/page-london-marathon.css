@@ -1,0 +1,139 @@
+/* =========================================================
+   London Marathon 2027 (MSN x BSC) — page layout
+   Builds on appeal.css: same tokens (fonts, colours, radii,
+   shadows), buttons, eyebrows, headings and section spacing.
+   ========================================================= */
+
+/* ---------- Hero ---------- */
+#bsa .bsa-mr-hero .bsa-hero__shade { background: linear-gradient(90deg, rgba(20,18,16,.9) 0%, rgba(20,18,16,.66) 50%, rgba(20,18,16,.3) 100%); }
+#bsa .bsa-mr-hero__inner { position: relative; display: grid; grid-template-columns: 1fr 340px; gap: 56px; align-items: center; padding: 80px 0 150px; min-height: 680px; }
+#bsa .bsa-mr-hero__copy { max-width: 660px; }
+#bsa .bsa-mr-hero__text { font-size: 18px; color: #F3EEE6; max-width: 560px; margin-bottom: 32px; }
+#bsa .bsa-mr-hero__btns { display: flex; flex-wrap: wrap; gap: 14px; }
+
+/* Race-bib card */
+#bsa .bsa-mr-bib {
+  position: relative; justify-self: end; width: 100%; max-width: 340px;
+  background: #fff; color: var(--ink); border-radius: var(--radius-lg);
+  padding: 34px 28px 0; text-align: center; overflow: hidden;
+  box-shadow: 0 30px 80px -25px rgba(0,0,0,.6); transform: rotate(3deg);
+  display: flex; flex-direction: column; align-items: center; line-height: 1.2;
+}
+#bsa .bsa-mr-bib__pin { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: var(--sand); box-shadow: inset 0 1px 2px rgba(0,0,0,.25); }
+#bsa .bsa-mr-bib__pin:nth-child(1) { top: 14px; left: 14px; }
+#bsa .bsa-mr-bib__pin:nth-child(2) { top: 14px; right: 14px; }
+#bsa .bsa-mr-bib__pin:nth-child(3) { bottom: 14px; left: 14px; }
+#bsa .bsa-mr-bib__pin:nth-child(4) { bottom: 14px; right: 14px; }
+#bsa .bsa-mr-bib__event { font-size: 12.5px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+#bsa .bsa-mr-bib__year { font-size: 96px; font-weight: 800; letter-spacing: -.03em; color: var(--ink); line-height: 1; margin: 6px 0 4px; }
+#bsa .bsa-mr-bib__miles { font-size: 15px; font-weight: 600; color: var(--muted); margin-bottom: 26px; }
+#bsa .bsa-mr-bib__miles b { color: var(--gold); font-size: 22px; font-weight: 800; }
+#bsa .bsa-mr-bib__team { align-self: stretch; margin: 0 -28px; padding: 16px 20px 26px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 700; letter-spacing: .04em; }
+#bsa .bsa-mr-bib__team i { font-style: normal; color: var(--gold-light); padding: 0 4px; }
+
+/* ---------- Cause strip (overlaps hero) ---------- */
+#bsa .bsa-mr-strip { position: relative; z-index: 3; display: grid; grid-template-columns: repeat(var(--bsa-cols, 3), 1fr); gap: 18px; margin-top: -80px; }
+#bsa .bsa-mr-strip__item {
+  display: grid; grid-template-columns: 56px 1fr 36px; align-items: center; gap: 16px;
+  background: #fff; border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 20px;
+  text-decoration: none; color: var(--ink); box-shadow: var(--shadow); line-height: 1.3;
+  transition: transform .2s, border-color .2s;
+}
+#bsa .bsa-mr-strip__item:hover { transform: translateY(-4px); border-color: var(--gold); color: var(--ink); }
+#bsa .bsa-mr-strip__icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 14px; background: var(--gold-100); color: var(--gold); }
+#bsa .bsa-mr-strip__icon .bsa-ico { width: 28px; height: 28px; stroke-width: 1.7; }
+#bsa .bsa-mr-strip__text { display: flex; flex-direction: column; gap: 2px; }
+#bsa .bsa-mr-strip__text small { font-size: 11.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+#bsa .bsa-mr-strip__text strong { font-size: 17px; font-weight: 700; }
+#bsa .bsa-mr-strip__text span { font-size: 13.5px; color: var(--muted); }
+#bsa .bsa-mr-strip__go { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--sand); color: var(--gold); transition: .2s; }
+#bsa .bsa-mr-strip__item:hover .bsa-mr-strip__go { background: var(--gold); color: #fff; }
+
+/* ---------- About ---------- */
+#bsa .bsa-mr-about__grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 72px; align-items: center; }
+#bsa .bsa-mr-lead { font-size: 19px; font-weight: 500; color: var(--ink); line-height: 1.65; padding-left: 20px; border-left: 4px solid var(--gold); margin-bottom: 22px; }
+#bsa .bsa-mr-about__closing { margin: 0; font-size: 19px; line-height: 1.55; }
+#bsa .bsa-mr-about__media { position: relative; padding: 0 0 70px 40px; }
+#bsa .bsa-mr-about__media img { border-radius: var(--radius-lg); box-shadow: var(--shadow); object-fit: cover; }
+#bsa .bsa-mr-about__main { width: 100%; aspect-ratio: 4/5; }
+#bsa .bsa-mr-about__inset { position: absolute; left: 0; bottom: 0; width: 52%; aspect-ratio: 1; border: 8px solid #fff; }
+#bsa .bsa-mr-about__badge { position: absolute; right: -14px; top: 32px; width: 124px; height: 124px; border-radius: 50%; background: var(--gold); color: #fff; display: grid; place-content: center; text-align: center; box-shadow: 0 14px 30px -12px rgba(163,127,45,.9); line-height: 1.15; }
+#bsa .bsa-mr-about__badge strong { font-size: 42px; font-weight: 800; }
+#bsa .bsa-mr-about__badge span { font-size: 12.5px; font-weight: 600; }
+
+/* ---------- Causes (zig-zag rows) ---------- */
+#bsa .bsa-mr-cause { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; align-items: center; }
+#bsa .bsa-mr-cause + .bsa-mr-cause { margin-top: 96px; }
+#bsa .bsa-mr-cause--flip .bsa-mr-cause__media { order: 2; }
+#bsa .bsa-mr-cause__photo { position: relative; }
+#bsa .bsa-mr-cause__photo img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: var(--radius-lg); box-shadow: var(--shadow); }
+#bsa .bsa-mr-cause__loc { position: absolute; left: 20px; bottom: 20px; display: inline-flex; align-items: center; gap: 6px; background: rgba(29,28,28,.85); color: #fff; font-size: 13.5px; font-weight: 600; padding: 8px 14px; border-radius: 999px; line-height: 1.3; }
+#bsa .bsa-mr-cause__loc .bsa-ico { color: var(--gold-light); }
+#bsa .bsa-mr-cause__thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+#bsa .bsa-mr-cause__thumbs img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: var(--radius); box-shadow: var(--shadow-sm); }
+#bsa .bsa-mr-cause__copy { position: relative; }
+#bsa .bsa-mr-cause__num { position: absolute; right: 0; top: -30px; font-size: 120px; font-weight: 800; line-height: 1; color: transparent; -webkit-text-stroke: 2px var(--gold-light); opacity: .55; pointer-events: none; }
+#bsa .bsa-mr-cause__icon { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 16px; background: var(--ink); color: var(--gold-light); margin-bottom: 18px; }
+#bsa .bsa-mr-cause__icon .bsa-ico { width: 30px; height: 30px; stroke-width: 1.7; }
+#bsa .bsa-mr-cause__title { font-size: clamp(24px, 2.6vw, 32px); font-weight: 600; max-width: 460px; }
+#bsa .bsa-mr-cause .bsa-emphasis { margin: 0 0 24px; }
+#bsa .bsa-mr-cause .bsa-btn { text-align: left; }
+
+/* ---------- Statement band ---------- */
+#bsa .bsa-mr-statement { position: relative; overflow: hidden; background: linear-gradient(135deg, #1D1C1C 0%, #2E2618 100%); color: #fff; text-align: center; padding: 100px 0; }
+#bsa .bsa-mr-statement::before { content: ""; position: absolute; inset: 0; background: var(--bsa-st-bg, none) center/cover; opacity: .14; }
+#bsa .bsa-mr-statement::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 3px dashed rgba(163,127,45,.22); }
+#bsa .bsa-mr-statement__inner { position: relative; z-index: 1; }
+#bsa .bsa-mr-statement__lead { font-size: clamp(20px, 2.2vw, 26px); font-weight: 600; color: var(--gold-light); margin-bottom: 14px; }
+#bsa .bsa-mr-statement__lines { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; font-style: italic; font-weight: 500; font-size: clamp(26px, 3.4vw, 42px); line-height: 1.3; }
+#bsa .bsa-mr-statement__lines span { background: linear-gradient(180deg, transparent 62%, rgba(163,127,45,.45) 62%); padding: 0 4px; }
+
+/* ---------- Impact route ---------- */
+#bsa .bsa-mr-impact__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; align-items: center; }
+#bsa .bsa-mr-route { list-style: none; margin: 0; padding: 36px; background: var(--cream); border-radius: var(--radius-lg); border: 1px solid var(--line); position: relative; }
+#bsa .bsa-mr-route__step { position: relative; display: grid; grid-template-columns: 56px 1fr; gap: 18px; align-items: start; margin: 0; padding-bottom: 30px; line-height: 1.45; }
+#bsa .bsa-mr-route__step:last-child { padding-bottom: 0; }
+#bsa .bsa-mr-route__step:not(:last-child)::before { content: ""; position: absolute; left: 27px; top: 58px; bottom: 2px; border-left: 2px dashed var(--gold-light); }
+#bsa .bsa-mr-route__dot { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: #fff; color: var(--gold); border: 2px solid var(--gold-light); }
+#bsa .bsa-mr-route__dot .bsa-ico { width: 26px; height: 26px; }
+#bsa .bsa-mr-route__step:last-child .bsa-mr-route__dot { background: var(--gold); border-color: var(--gold); color: #fff; }
+#bsa .bsa-mr-route small { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin: 4px 0 2px; }
+#bsa .bsa-mr-route strong { display: block; color: var(--ink); font-size: 17px; font-weight: 600; }
+#bsa .bsa-mr-route__step > div > span { display: block; color: var(--muted); font-size: 14.5px; }
+#bsa .bsa-mr-route__dot .bsa-ico { display: block; }
+
+/* ---------- CTA ---------- */
+#bsa .bsa-mr-cta .bsa-eyebrow { justify-content: center; }
+
+/* =========================================================
+   Responsive
+   ========================================================= */
+@media (max-width: 1080px) {
+  #bsa .bsa-mr-hero__inner { grid-template-columns: 1fr 290px; gap: 36px; }
+  #bsa .bsa-mr-bib__year { font-size: 80px; }
+  #bsa .bsa-mr-strip__item { grid-template-columns: 48px 1fr; padding: 18px; }
+  #bsa .bsa-mr-strip__icon { width: 48px; height: 48px; }
+  #bsa .bsa-mr-strip__go { display: none; }
+}
+@media (max-width: 900px) {
+  #bsa .bsa-mr-hero .bsa-hero__shade { background: linear-gradient(180deg, rgba(20,18,16,.55) 0%, rgba(20,18,16,.85) 60%, rgba(20,18,16,.95) 100%); }
+  #bsa .bsa-mr-hero__inner { grid-template-columns: 1fr; padding: 56px 0 120px; min-height: 0; }
+  #bsa .bsa-mr-bib { display: none; }
+  #bsa .bsa-mr-strip { grid-template-columns: 1fr; gap: 12px; margin-top: -70px; }
+  #bsa .bsa-mr-strip__item { grid-template-columns: 48px 1fr 36px; }
+  #bsa .bsa-mr-strip__go { display: grid; }
+  #bsa .bsa-mr-about__grid, #bsa .bsa-mr-cause, #bsa .bsa-mr-impact__grid { grid-template-columns: 1fr; gap: 40px; }
+  #bsa .bsa-mr-about__media { max-width: 560px; }
+  #bsa .bsa-mr-cause--flip .bsa-mr-cause__media { order: 0; }
+  #bsa .bsa-mr-cause + .bsa-mr-cause { margin-top: 72px; }
+  #bsa .bsa-mr-cause__num { font-size: 90px; top: -10px; }
+  #bsa .bsa-mr-statement { padding: 72px 0; }
+}
+@media (max-width: 600px) {
+  #bsa .bsa-mr-hero__btns .bsa-btn { width: 100%; }
+  #bsa .bsa-mr-about__media { padding: 0 0 50px 20px; }
+  #bsa .bsa-mr-about__badge { width: 100px; height: 100px; right: -6px; }
+  #bsa .bsa-mr-about__badge strong { font-size: 34px; }
+  #bsa .bsa-mr-route { padding: 24px; }
+  #bsa .bsa-mr-cta .bsa-cta__btns .bsa-btn { width: 100%; }
+}
