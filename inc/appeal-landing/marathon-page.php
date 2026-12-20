@@ -198,13 +198,125 @@ function bslm_icon_options() {
 	);
 }
 
-/** Upload path → attachment ID (also finds WordPress's "-scaled" copy). */
+/* ---------------------------------------------------------------------------
+ * Bundled photos
+ *   The default photos ship with the theme in media/london-marathon-2027/.
+ *   On a site where they are not in the Media Library yet (e.g. live, after
+ *   uploading only the child theme), they are imported the first time the
+ *   page's edit screen is opened. See bslm_import_media().
+ * ------------------------------------------------------------------------- */
+define( 'BSLM_MEDIA_DIR', BSA_DIR . '/media/london-marathon-2027' );
+define( 'BSLM_MEDIA_OPTION', 'bslm_media_map' ); // filename => attachment ID
+
+/** Bundled file name => alt text. */
+function bslm_media_manifest() {
+	$g = 'Feed the Fasting, Gaza: ';
+	$m = 'Masjid project, Bangladesh: ';
+	$h = 'Building homes: ';
+	$p = 'london-marathon-2027-';
+	return array(
+		"{$p}gaza-01.webp"   => $g . 'volunteers packing hot meals',
+		"{$p}gaza-02.webp"   => $g . 'a hot meal handed to a young boy',
+		"{$p}gaza-03.webp"   => $g . 'hot meal delivered among the tents',
+		"{$p}gaza-04.webp"   => $g . 'a girl receives a hot meal',
+		"{$p}gaza-05.webp"   => $g . 'a boy receives a hot meal',
+		"{$p}gaza-06.webp"   => $g . 'a young child holding a hot meal',
+		"{$p}gaza-07.webp"   => $g . 'food pack delivered to a mother',
+		"{$p}gaza-08.webp"   => $g . 'food pack delivered to a family',
+		"{$p}gaza-09.webp"   => $g . 'food pack handed over at a tent',
+		"{$p}gaza-10.webp"   => $g . 'Ramadan cooked food being prepared',
+		"{$p}gaza-11.webp"   => $g . 'Ramadan cooked food handed to a boy',
+		"{$p}gaza-12.webp"   => $g . 'Ramadan cooked food handed to children',
+		"{$p}gaza-13.webp"   => $g . 'Ramadan cooked food handed to a girl',
+		"{$p}gaza-14.webp"   => $g . 'iftar shared among the tents',
+		"{$p}masjid-01.webp" => $m . 'laying the foundations',
+		"{$p}masjid-02.webp" => $m . 'construction under way',
+		"{$p}masjid-03.webp" => $m . 'worshippers inside the new prayer hall',
+		"{$p}masjid-04.webp" => $m . 'the completed masjid and garden',
+		"{$p}masjid-05.webp" => $m . 'the mihrab',
+		"{$p}masjid-06.webp" => $m . 'the main prayer hall',
+		"{$p}masjid-07.webp" => $m . 'the wudu area',
+		"{$p}masjid-08.webp" => $m . 'the completed masjid entrance',
+		"{$p}home-01.webp"   => $h . 'walls going up',
+		"{$p}home-02.webp"   => $h . 'a home under construction',
+		"{$p}home-03.webp"   => $h . 'a completed family home',
+	);
+}
+
+/**
+ * Upload path (or bundled file name) → attachment ID.
+ * Checks the import map first, then the exact path and WordPress's "-scaled" copy.
+ */
 function bslm_path_to_id( $path ) {
-	$id = bsa_attachment_id_from_path( $path );
-	if ( ! $id ) {
-		$id = bsa_attachment_id_from_path( preg_replace( '/(\.[a-z0-9]+)$/i', '-scaled$1', $path ) );
+	static $cache = array();
+	if ( isset( $cache[ $path ] ) ) {
+		return $cache[ $path ];
+	}
+	$id   = 0;
+	$map  = (array) get_option( BSLM_MEDIA_OPTION, array() );
+	$file = wp_basename( $path );
+	if ( ! empty( $map[ $file ] ) && 'attachment' === get_post_type( (int) $map[ $file ] ) ) {
+		$id = (int) $map[ $file ];
+	}
+	if ( ! $id && false !== strpos( $path, '/' ) ) {
+		$id = bsa_attachment_id_from_path( $path );
+		if ( ! $id ) {
+			$id = bsa_attachment_id_from_path( preg_replace( '/(\.[a-z0-9]+)$/i', '-scaled$1', $path ) );
+		}
+	}
+	if ( $id ) {
+		$cache[ $path ] = $id; // Misses are not cached: the photo may be imported later in this request.
 	}
 	return $id;
+}
+
+/**
+ * Adds any bundled photo that is not in the Media Library yet.
+ * Returns ['imported' => n, 'failed' => [file, …]].
+ */
+function bslm_import_media() {
+	$result = array( 'imported' => 0, 'failed' => array() );
+	$map    = (array) get_option( BSLM_MEDIA_OPTION, array() );
+	$todo   = array();
+
+	foreach ( bslm_media_manifest() as $file => $alt ) {
+		$id = bslm_path_to_id( '2026/12/' . $file );
+		if ( $id ) {
+			$map[ $file ] = $id; // Already there (e.g. on the site where they were first uploaded).
+		} elseif ( file_exists( BSLM_MEDIA_DIR . '/' . $file ) ) {
+			$todo[ $file ] = $alt;
+		}
+	}
+
+	if ( $todo ) {
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		require_once ABSPATH . 'wp-admin/includes/media.php';
+		require_once ABSPATH . 'wp-admin/includes/image.php';
+		if ( function_exists( 'set_time_limit' ) ) {
+			@set_time_limit( 600 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+		}
+		foreach ( $todo as $file => $alt ) {
+			$tmp = wp_tempnam( $file );
+			if ( ! $tmp || ! copy( BSLM_MEDIA_DIR . '/' . $file, $tmp ) ) {
+				$result['failed'][] = $file;
+				continue;
+			}
+			$title = 'London Marathon 2027 – ' . ucfirst( str_replace( array( 'london-marathon-2027-', '.webp', '-' ), array( '', '', ' ' ), $file ) );
+			$id    = media_handle_sideload( array( 'name' => $file, 'tmp_name' => $tmp ), 0, $title );
+			if ( is_wp_error( $id ) ) {
+				@unlink( $tmp ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+				$result['failed'][] = $file . ' (' . $id->get_error_message() . ')';
+				continue;
+			}
+			update_post_meta( $id, '_wp_attachment_image_alt', $alt );
+			$map[ $file ] = $id;
+			$result['imported']++;
+			update_option( BSLM_MEDIA_OPTION, $map, false ); // Save as we go, in case the request times out.
+		}
+	}
+
+	update_option( BSLM_MEDIA_OPTION, $map, false );
+	return $result;
 }
 
 /** Field value: saved meta, or the default (image defaults become "id,id"). */
@@ -315,6 +427,41 @@ function bslm_data( $post_id = null ) {
 if ( ! is_admin() ) {
 	return;
 }
+
+/* Import the bundled photos when the page's edit screen is opened and some are missing. */
+add_action(
+	'load-post.php',
+	function () {
+		$post_id = isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( ! $post_id || ! bslm_is_page( $post_id ) || ! current_user_can( 'upload_files' ) ) {
+			return;
+		}
+		$map = (array) get_option( BSLM_MEDIA_OPTION, array() );
+		if ( ! array_diff_key( bslm_media_manifest(), array_filter( $map ) ) ) {
+			return; // All photos are known.
+		}
+		if ( get_transient( 'bslm_importing' ) ) {
+			return; // Another request is importing right now.
+		}
+		set_transient( 'bslm_importing', 1, 10 * MINUTE_IN_SECONDS );
+		$result = bslm_import_media();
+		delete_transient( 'bslm_importing' );
+
+		if ( $result['imported'] || $result['failed'] ) {
+			add_action(
+				'admin_notices',
+				function () use ( $result ) {
+					if ( $result['imported'] ) {
+						printf( '<div class="notice notice-success is-dismissible"><p>London Marathon page: %d photo(s) were added to the Media Library.</p></div>', (int) $result['imported'] );
+					}
+					if ( $result['failed'] ) {
+						printf( '<div class="notice notice-error"><p>London Marathon page: these photos could not be imported — %s. Reload this screen to try again, or pick images in the Page Content box.</p></div>', esc_html( implode( ', ', $result['failed'] ) ) );
+					}
+				}
+			);
+		}
+	}
+);
 
 add_action(
 	'add_meta_boxes_page',
