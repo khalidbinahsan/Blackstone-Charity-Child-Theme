@@ -272,10 +272,13 @@ function bslm_path_to_id( $path ) {
 
 /**
  * Adds any bundled photo that is not in the Media Library yet.
- * Returns ['imported' => n, 'failed' => [file, …]].
+ * Works in batches of about 20 seconds so a slow server never times out;
+ * whatever is left is imported on the next page load.
+ * Returns ['imported' => n, 'failed' => [file, …], 'remaining' => n].
  */
-function bslm_import_media() {
-	$result = array( 'imported' => 0, 'failed' => array() );
+function bslm_import_media( $time_budget = 20 ) {
+	$start  = microtime( true );
+	$result = array( 'imported' => 0, 'failed' => array(), 'remaining' => 0 );
 	$map    = (array) get_option( BSLM_MEDIA_OPTION, array() );
 	$todo   = array();
 
@@ -296,6 +299,10 @@ function bslm_import_media() {
 			@set_time_limit( 600 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
 		}
 		foreach ( $todo as $file => $alt ) {
+			if ( microtime( true ) - $start > $time_budget ) {
+				$result['remaining']++;
+				continue;
+			}
 			$tmp = wp_tempnam( $file );
 			if ( ! $tmp || ! copy( BSLM_MEDIA_DIR . '/' . $file, $tmp ) ) {
 				$result['failed'][] = $file;
@@ -443,16 +450,19 @@ add_action(
 		if ( get_transient( 'bslm_importing' ) ) {
 			return; // Another request is importing right now.
 		}
-		set_transient( 'bslm_importing', 1, 10 * MINUTE_IN_SECONDS );
+		set_transient( 'bslm_importing', 1, 2 * MINUTE_IN_SECONDS );
 		$result = bslm_import_media();
 		delete_transient( 'bslm_importing' );
 
-		if ( $result['imported'] || $result['failed'] ) {
+		if ( $result['imported'] || $result['failed'] || $result['remaining'] ) {
 			add_action(
 				'admin_notices',
 				function () use ( $result ) {
 					if ( $result['imported'] ) {
 						printf( '<div class="notice notice-success is-dismissible"><p>London Marathon page: %d photo(s) were added to the Media Library.</p></div>', (int) $result['imported'] );
+					}
+					if ( $result['remaining'] ) {
+						printf( '<div class="notice notice-warning"><p><strong>London Marathon page: %d photo(s) still to import.</strong> Reload this screen to continue (it imports a batch each time).</p></div>', (int) $result['remaining'] );
 					}
 					if ( $result['failed'] ) {
 						printf( '<div class="notice notice-error"><p>London Marathon page: these photos could not be imported — %s. Reload this screen to try again, or pick images in the Page Content box.</p></div>', esc_html( implode( ', ', $result['failed'] ) ) );
@@ -504,6 +514,19 @@ function bslm_render_metabox( $post ) {
 		echo '</div>';
 	}
 	echo '</div></div>';
+	?>
+	<script>
+	jQuery( function ( $ ) {
+		$( '#bslm-content' ).on( 'click', '.bsa-mb__reset', function ( e ) {
+			e.preventDefault();
+			var $b = $( this ), $wrap = $b.closest( '.bsa-mb__field' ).find( '.bsa-mb__media' ), $t = $wrap.find( '.bsa-mb__thumbs' ).empty();
+			$wrap.find( 'input[type=hidden]' ).val( $b.data( 'ids' ) );
+			$.each( $b.data( 'thumbs' ) || [], function ( i, src ) { if ( src ) { $( '<img alt="">' ).attr( 'src', src ).appendTo( $t ); } } );
+			$b.remove();
+		} );
+	} );
+	</script>
+	<?php
 }
 
 function bslm_render_field( $post_id, $key, $f ) {
@@ -537,7 +560,14 @@ function bslm_render_field( $post_id, $key, $f ) {
 
 		case 'image':
 		case 'gallery':
-			$multi = 'gallery' === $f['type'];
+			$multi    = 'gallery' === $f['type'];
+			$defaults = array_values( array_filter( array_map( 'bslm_path_to_id', (array) $f['default'] ) ) );
+			$ready    = count( $defaults ) === count( (array) $f['default'] );
+			if ( ! $ready && ! metadata_exists( 'post', $post_id, '_bslm_' . $key ) ) {
+				// Photos still importing: show no input, so saving cannot store an incomplete list.
+				printf( '<span class="bsa-mb__label">%s</span><p class="description" style="color:#b26200">The original photos for this field are still being imported. Reload this screen to finish.</p></div>', esc_html( $f['label'] ) );
+				return;
+			}
 			printf(
 				'<span class="bsa-mb__label">%s</span><div class="bsa-mb__media" data-multiple="%d"><input type="hidden" name="%s" value="%s"><div class="bsa-mb__thumbs">',
 				esc_html( $f['label'] ),
@@ -555,6 +585,19 @@ function bslm_render_field( $post_id, $key, $f ) {
 				'</div><button type="button" class="button bsa-mb__pick">%s</button> <button type="button" class="button-link bsa-mb__clear">Remove</button></div>',
 				$multi ? 'Select images' : 'Select image'
 			);
+			if ( $ready && $defaults && implode( ',', $defaults ) !== $val ) {
+				$thumbs = array_map(
+					function ( $i ) {
+						return (string) wp_get_attachment_image_url( $i, 'thumbnail' );
+					},
+					$defaults
+				);
+				printf(
+					' <button type="button" class="button-link bsa-mb__reset" data-ids="%s" data-thumbs="%s">Use original images</button>',
+					esc_attr( implode( ',', $defaults ) ),
+					esc_attr( wp_json_encode( $thumbs ) )
+				);
+			}
 			break;
 
 		default: // text, url
